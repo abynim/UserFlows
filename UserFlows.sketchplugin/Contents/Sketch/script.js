@@ -1,5 +1,15 @@
 var sketch = require("sketch/dom");
 
+// [Patch 2026-11-27] Sketch < 93 on macOS 13+: Mocha cannot find the
+// CGRect/CGSize/NSRect structure encodings ("No structure encoding found
+// for CGRect") unless CoreFoundation is loaded first. Load it on every
+// script run, before any handler touches CGRect/NSMakeRect. Both Mocha
+// entry points are tried independently; failures are ignored so this
+// patch is harmless on systems that do not need it.
+// Upstream (abynim/UserFlows) is unmaintained, so this fix is local only.
+try { __mocha__.loadFrameworkWithName("CoreFoundation"); } catch (e) {}
+try { Mocha.sharedRuntime().loadFrameworkWithName("CoreFoundation"); } catch (e) {}
+
 var kPluginDomain = "com.abynim.sketchplugins.userflows";
 var kKeepOrganizedKey = "com.abynim.userflows.keepOrganized";
 var kIncludePrototypingKey = "com.abynim.userflows.includePrototypingInExport";
